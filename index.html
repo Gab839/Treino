@@ -353,69 +353,75 @@
     </div>
   </div>
 
-  <!-- Modal de Vídeo do Exercício -->
-  <div id="video-modal" class="hidden fixed inset-0 z-50 bg-purple-950/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+  <!-- Modal de Mídia (Vídeos, Imagens e GIFs) do Exercício -->
+  <div id="media-modal" class="hidden fixed inset-0 z-50 bg-purple-950/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
     <div class="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl border border-purple-100 fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2 mb-3">
         <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-600">Vídeo de Execução</p>
-          <h3 id="video-modal-title" class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug"></h3>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-600">Demonstração do Exercício</p>
+          <h3 id="media-modal-title" class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug"></h3>
         </div>
-        <button onclick="closeVideoModal()" class="w-8 h-8 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+        <button onclick="closeMediaModal()" class="w-8 h-8 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <!-- Área de Reprodução do Vídeo -->
-      <div id="video-preview-container" class="hidden mb-4">
-        <div id="video-player-box" class="rounded-2xl overflow-hidden bg-slate-950 border border-purple-200 shadow-inner"></div>
+      <!-- Área de Reprodução (Vídeo, Imagem ou GIF) -->
+      <div id="media-preview-container" class="hidden mb-4">
+        <div id="media-player-box" class="rounded-2xl overflow-hidden bg-slate-950 border border-purple-200 shadow-inner"></div>
         <div class="mt-2 flex items-center justify-between gap-2">
-          <span id="video-source-badge" class="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg"></span>
-          <button onclick="removeExerciseVideo()" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
-            Remover vídeo
+          <span id="media-source-badge" class="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg"></span>
+          <button onclick="removeExerciseMedia()" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
+            Remover
           </button>
         </div>
       </div>
 
-      <!-- Opções para Adicionar ou Trocar Vídeo -->
+      <!-- Opções para Adicionar ou Trocar Mídia -->
       <div class="space-y-3">
         <!-- Upload do Celular (Offline via IndexedDB) -->
         <div class="p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200/80">
-          <p class="text-xs font-bold text-purple-900 mb-1">📱 Enviar vídeo do celular (funciona offline)</p>
-          <p class="text-[11px] text-purple-700/80 mb-2.5">Escolha um vídeo da sua galeria para consultar na academia mesmo sem internet.</p>
+          <p class="text-xs font-bold text-purple-900 mb-1">📱 Enviar vídeo, imagem ou GIF do celular</p>
+          <p class="text-[11px] text-purple-700/80 mb-2.5">Fica salvo no aparelho para revisar na academia mesmo sem internet.</p>
           <label class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-700 to-fuchsia-600 hover:from-purple-800 hover:to-fuchsia-700 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm transition-all active:scale-[0.98]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
             </svg>
-            Selecionar vídeo da galeria
-            <input id="video-file-input" type="file" accept="video/*" class="hidden" onchange="handleVideoFileUpload(event)" />
+            Escolher vídeo, foto ou GIF da galeria
+            <input id="media-file-input" type="file" accept="video/*,image/*,.gif" class="hidden" onchange="handleMediaFileUpload(event)" />
           </label>
         </div>
 
-        <!-- Colar Link (YouTube, Reels, TikTok, etc.) -->
+        <!-- Colar Link (YouTube, GIF, Imagem, Reels, TikTok) -->
         <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200/80">
-          <p class="text-xs font-bold text-rose-900 mb-1">🔗 Ou colar link do vídeo</p>
-          <p class="text-[11px] text-rose-700/80 mb-2">YouTube, Shorts, Instagram Reels, TikTok ou link MP4.</p>
+          <p class="text-xs font-bold text-rose-900 mb-1">🔗 Ou colar link (Vídeo, GIF ou Imagem)</p>
+          <p class="text-[11px] text-rose-700/80 mb-2">YouTube, Shorts, link direto de GIF/foto (.gif, .jpg, .png), Reels ou TikTok.</p>
           <div class="flex gap-2">
             <input
-              id="video-link-input"
+              id="media-link-input"
               type="url"
-              placeholder="https://youtube.com/..."
+              placeholder="https://..."
               class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-rose-200 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/50"
             />
-            <button onclick="saveVideoLink()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition-colors shrink-0">
+            <button onclick="saveMediaLink()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition-colors shrink-0">
               Salvar
             </button>
           </div>
         </div>
 
-        <!-- Atalho para pesquisar execução -->
-        <button onclick="searchOnYouTube()" class="w-full py-2.5 px-4 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-purple-800 text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
-          <span>🔍</span>
-          <span>Buscar execução deste exercício no YouTube</span>
-        </button>
+        <!-- Atalhos para pesquisar execução -->
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="searchOnYouTube()" class="py-2.5 px-3 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-purple-800 text-[11px] font-bold transition-colors flex items-center justify-center gap-1.5">
+            <span>▶️</span>
+            <span>Buscar no YouTube</span>
+          </button>
+          <button onclick="searchGifOnGoogle()" class="py-2.5 px-3 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-[11px] font-bold transition-colors flex items-center justify-center gap-1.5">
+            <span>✨</span>
+            <span>Buscar GIF no Google</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -509,8 +515,8 @@
     };
 
     const STORAGE_KEY = 'gabriela_bluefit_app_v2';
-    const VIDEO_DB_NAME = 'gabriela_treino_videos_db';
-    const VIDEO_STORE_NAME = 'videos';
+    const MEDIA_DB_NAME = 'gabriela_treino_videos_db';
+    const MEDIA_STORE_NAME = 'videos';
 
     let state = {
       activeTab: 'treinos',
@@ -518,14 +524,15 @@
       checks: {},
       weights: {},
       notes: {},
-      videoLinks: {}, // { a1: "https://..." }
+      videoLinks: {},      // links de vídeo, imagem ou GIF por exercício
+      localMediaKinds: {}, // { a1: 'video' | 'gif' | 'image' }
       calendar: {},
       weeklyGoal: 4
     };
 
-    let localVideoIds = new Set();
-    let videoDbPromise = null;
-    let activeVideoExerciseId = null;
+    let localMediaIds = new Set();
+    let mediaDbPromise = null;
+    let activeMediaExerciseId = null;
     let currentObjectUrl = null;
 
     let viewDate = new Date();
@@ -564,6 +571,7 @@
           const parsed = JSON.parse(raw);
           state = { ...state, ...parsed };
           if (!state.videoLinks) state.videoLinks = {};
+          if (!state.localMediaKinds) state.localMediaKinds = {};
         }
       } catch (e) {
         console.warn('Erro ao carregar localStorage:', e);
@@ -598,37 +606,37 @@
     }
 
     // =========================================================================
-    // INDEXEDDB PARA VÍDEOS OFFLINE DA GALERIA
+    // INDEXEDDB PARA VÍDEOS, IMAGENS E GIFS OFFLINE
     // =========================================================================
-    function getVideoDb() {
-      if (videoDbPromise) return videoDbPromise;
-      videoDbPromise = new Promise((resolve, reject) => {
+    function getMediaDb() {
+      if (mediaDbPromise) return mediaDbPromise;
+      mediaDbPromise = new Promise((resolve, reject) => {
         if (!window.indexedDB) {
           reject(new Error('IndexedDB não suportado'));
           return;
         }
-        const request = indexedDB.open(VIDEO_DB_NAME, 1);
+        const request = indexedDB.open(MEDIA_DB_NAME, 1);
         request.onupgradeneeded = (event) => {
           const db = event.target.result;
-          if (!db.objectStoreNames.contains(VIDEO_STORE_NAME)) {
-            db.createObjectStore(VIDEO_STORE_NAME, { keyPath: 'exerciseId' });
+          if (!db.objectStoreNames.contains(MEDIA_STORE_NAME)) {
+            db.createObjectStore(MEDIA_STORE_NAME, { keyPath: 'exerciseId' });
           }
         };
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
-      return videoDbPromise;
+      return mediaDbPromise;
     }
 
-    async function loadSavedVideoIds() {
+    async function loadSavedMediaIds() {
       try {
-        const db = await getVideoDb();
+        const db = await getMediaDb();
         return new Promise((resolve) => {
-          const tx = db.transaction(VIDEO_STORE_NAME, 'readonly');
-          const store = tx.objectStore(VIDEO_STORE_NAME);
+          const tx = db.transaction(MEDIA_STORE_NAME, 'readonly');
+          const store = tx.objectStore(MEDIA_STORE_NAME);
           const req = store.getAllKeys();
           req.onsuccess = () => {
-            localVideoIds = new Set(req.result || []);
+            localMediaIds = new Set(req.result || []);
             resolve();
           };
           req.onerror = () => resolve();
@@ -638,32 +646,44 @@
       }
     }
 
-    async function saveLocalVideo(exerciseId, file) {
-      const db = await getVideoDb();
+    function detectFileMediaKind(file) {
+      const type = (file.type || '').toLowerCase();
+      const name = (file.name || '').toLowerCase();
+      if (type === 'image/gif' || /\.gif$/i.test(name)) return 'gif';
+      if (type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|avif|heic|heif)$/i.test(name)) return 'image';
+      return 'video';
+    }
+
+    async function saveLocalMedia(exerciseId, file) {
+      const db = await getMediaDb();
+      const mediaKind = detectFileMediaKind(file);
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(VIDEO_STORE_NAME, 'readwrite');
-        const store = tx.objectStore(VIDEO_STORE_NAME);
+        const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(MEDIA_STORE_NAME);
         const req = store.put({
           exerciseId,
           blob: file,
           name: file.name,
-          type: file.type || 'video/mp4',
+          type: file.type || (mediaKind === 'gif' ? 'image/gif' : mediaKind === 'image' ? 'image/jpeg' : 'video/mp4'),
+          mediaKind,
           updatedAt: Date.now()
         });
         req.onsuccess = () => {
-          localVideoIds.add(exerciseId);
-          resolve();
+          localMediaIds.add(exerciseId);
+          state.localMediaKinds[exerciseId] = mediaKind;
+          saveState();
+          resolve(mediaKind);
         };
         req.onerror = () => reject(req.error);
       });
     }
 
-    async function getLocalVideo(exerciseId) {
+    async function getLocalMedia(exerciseId) {
       try {
-        const db = await getVideoDb();
+        const db = await getMediaDb();
         return new Promise((resolve) => {
-          const tx = db.transaction(VIDEO_STORE_NAME, 'readonly');
-          const store = tx.objectStore(VIDEO_STORE_NAME);
+          const tx = db.transaction(MEDIA_STORE_NAME, 'readonly');
+          const store = tx.objectStore(MEDIA_STORE_NAME);
           const req = store.get(exerciseId);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
@@ -673,30 +693,56 @@
       }
     }
 
-    async function deleteLocalVideo(exerciseId) {
+    async function deleteLocalMedia(exerciseId) {
       try {
-        const db = await getVideoDb();
+        const db = await getMediaDb();
         return new Promise((resolve) => {
-          const tx = db.transaction(VIDEO_STORE_NAME, 'readwrite');
-          const store = tx.objectStore(VIDEO_STORE_NAME);
+          const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(MEDIA_STORE_NAME);
           const req = store.delete(exerciseId);
           req.onsuccess = () => {
-            localVideoIds.delete(exerciseId);
+            localMediaIds.delete(exerciseId);
+            delete state.localMediaKinds[exerciseId];
             resolve();
           };
           req.onerror = () => resolve();
         });
       } catch (e) {
-        localVideoIds.delete(exerciseId);
+        localMediaIds.delete(exerciseId);
+        delete state.localMediaKinds[exerciseId];
       }
     }
 
-    function hasAnyVideo(exId) {
-      return localVideoIds.has(exId) || !!state.videoLinks[exId];
+    function isGifUrl(url) {
+      return /\.gif(\?.*)?$/i.test(url) || /^data:image\/gif/i.test(url);
+    }
+
+    function isImageUrl(url) {
+      return /\.(png|jpe?g|webp|bmp|avif|svg)(\?.*)?$/i.test(url) || /^data:image\//i.test(url);
+    }
+
+    function isVideoUrl(url) {
+      return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(url);
+    }
+
+    function getExerciseMediaBadge(exId) {
+      if (localMediaIds.has(exId)) {
+        const kind = state.localMediaKinds[exId] || 'video';
+        if (kind === 'gif') return { icon: '✨', label: 'Ver GIF', saved: true };
+        if (kind === 'image') return { icon: '🖼️', label: 'Ver imagem', saved: true };
+        return { icon: '▶', label: 'Ver vídeo', saved: true };
+      }
+      const link = state.videoLinks[exId];
+      if (link) {
+        if (isGifUrl(link)) return { icon: '✨', label: 'Ver GIF', saved: true };
+        if (isImageUrl(link)) return { icon: '🖼️', label: 'Ver imagem', saved: true };
+        return { icon: '▶', label: 'Ver vídeo', saved: true };
+      }
+      return { icon: '🎬', label: '+ Mídia', saved: false };
     }
 
     // =========================================================================
-    // MODAL & PLAYER DE VÍDEO
+    // MODAL & PLAYER DE VÍDEO / IMAGEM / GIF
     // =========================================================================
     function extractYouTubeId(url) {
       try {
@@ -717,21 +763,21 @@
       return null;
     }
 
-    async function openVideoModal(exId) {
-      activeVideoExerciseId = exId;
+    async function openMediaModal(exId) {
+      activeMediaExerciseId = exId;
       const ex = findExerciseById(exId);
-      document.getElementById('video-modal-title').textContent = ex ? ex.name : 'Exercício';
-      document.getElementById('video-link-input').value = state.videoLinks[exId] || '';
-      document.getElementById('video-file-input').value = '';
+      document.getElementById('media-modal-title').textContent = ex ? ex.name : 'Exercício';
+      document.getElementById('media-link-input').value = state.videoLinks[exId] || '';
+      document.getElementById('media-file-input').value = '';
 
-      await renderVideoPreview(exId);
-      document.getElementById('video-modal').classList.remove('hidden');
+      await renderMediaPreview(exId);
+      document.getElementById('media-modal').classList.remove('hidden');
     }
 
-    async function renderVideoPreview(exId) {
-      const container = document.getElementById('video-preview-container');
-      const playerBox = document.getElementById('video-player-box');
-      const badge = document.getElementById('video-source-badge');
+    async function renderMediaPreview(exId) {
+      const container = document.getElementById('media-preview-container');
+      const playerBox = document.getElementById('media-player-box');
+      const badge = document.getElementById('media-source-badge');
 
       if (currentObjectUrl) {
         URL.revokeObjectURL(currentObjectUrl);
@@ -739,24 +785,42 @@
       }
       playerBox.innerHTML = '';
 
-      // 1) Prioriza vídeo local salvo offline
-      if (localVideoIds.has(exId)) {
-        const record = await getLocalVideo(exId);
+      // 1) Mídia local salva offline no aparelho (vídeo, imagem ou GIF)
+      if (localMediaIds.has(exId)) {
+        const record = await getLocalMedia(exId);
         if (record && record.blob) {
           currentObjectUrl = URL.createObjectURL(record.blob);
-          const videoEl = document.createElement('video');
-          videoEl.src = currentObjectUrl;
-          videoEl.controls = true;
-          videoEl.playsInline = true;
-          videoEl.className = 'w-full max-h-72 bg-black';
-          playerBox.appendChild(videoEl);
-          badge.textContent = '📱 Vídeo salvo no celular (Offline)';
+          const kind = record.mediaKind || (
+            (record.type || '').startsWith('image/')
+              ? ((record.type === 'image/gif' || /\.gif$/i.test(record.name || '')) ? 'gif' : 'image')
+              : 'video'
+          );
+
+          if (kind === 'gif' || kind === 'image') {
+            const imgEl = document.createElement('img');
+            imgEl.src = currentObjectUrl;
+            imgEl.alt = 'Demonstração do exercício';
+            imgEl.className = 'w-full max-h-80 object-contain mx-auto bg-slate-950';
+            playerBox.appendChild(imgEl);
+            badge.textContent = kind === 'gif'
+              ? '✨ GIF salvo no celular (Offline)'
+              : '🖼️ Imagem salva no celular (Offline)';
+          } else {
+            const videoEl = document.createElement('video');
+            videoEl.src = currentObjectUrl;
+            videoEl.controls = true;
+            videoEl.playsInline = true;
+            videoEl.loop = true;
+            videoEl.className = 'w-full max-h-72 bg-black';
+            playerBox.appendChild(videoEl);
+            badge.textContent = '📱 Vídeo salvo no celular (Offline)';
+          }
           container.classList.remove('hidden');
           return;
         }
       }
 
-      // 2) Link salvo
+      // 2) Link salvo (YouTube, GIF, Imagem, MP4 ou link externo)
       const link = state.videoLinks[exId];
       if (link) {
         const ytId = extractYouTubeId(link);
@@ -774,11 +838,29 @@
             </div>
           `;
           badge.textContent = '▶️ YouTube incorporado';
-        } else if (/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(link)) {
+        } else if (isGifUrl(link) || isImageUrl(link)) {
+          const imgEl = document.createElement('img');
+          imgEl.src = link;
+          imgEl.alt = 'Demonstração do exercício';
+          imgEl.className = 'w-full max-h-80 object-contain mx-auto bg-slate-950';
+          imgEl.onerror = () => {
+            playerBox.innerHTML = `
+              <div class="p-5 text-center bg-purple-950 text-white">
+                <p class="text-xs text-purple-200 mb-3">Não foi possível exibir diretamente aqui. Abra pelo botão abaixo:</p>
+                <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-rose-500 text-white text-xs font-bold shadow">
+                  Abrir imagem / GIF ↗
+                </a>
+              </div>
+            `;
+          };
+          playerBox.appendChild(imgEl);
+          badge.textContent = isGifUrl(link) ? '✨ GIF por link' : '🖼️ Imagem por link';
+        } else if (isVideoUrl(link)) {
           const videoEl = document.createElement('video');
           videoEl.src = link;
           videoEl.controls = true;
           videoEl.playsInline = true;
+          videoEl.loop = true;
           videoEl.className = 'w-full max-h-72 bg-black';
           playerBox.appendChild(videoEl);
           badge.textContent = '🌐 Vídeo direto por link';
@@ -787,7 +869,7 @@
             <div class="p-5 text-center bg-purple-950 text-white">
               <p class="text-xs text-purple-200 mb-3 break-all line-clamp-2">${escapeHtml(link)}</p>
               <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-rose-500 text-white text-xs font-bold shadow">
-                Abrir vídeo no aplicativo externo ↗
+                Abrir demonstração no aplicativo externo ↗
               </a>
             </div>
           `;
@@ -800,70 +882,77 @@
       container.classList.add('hidden');
     }
 
-    async function handleVideoFileUpload(event) {
+    async function handleMediaFileUpload(event) {
       const file = event.target.files && event.target.files[0];
-      if (!file || !activeVideoExerciseId) return;
+      if (!file || !activeMediaExerciseId) return;
 
       try {
-        showToast('Salvando vídeo no aparelho...', '⏳');
-        await saveLocalVideo(activeVideoExerciseId, file);
-        delete state.videoLinks[activeVideoExerciseId];
+        showToast('Salvando no aparelho...', '⏳');
+        const kind = await saveLocalMedia(activeMediaExerciseId, file);
+        delete state.videoLinks[activeMediaExerciseId];
         saveState();
-        await renderVideoPreview(activeVideoExerciseId);
+        await renderMediaPreview(activeMediaExerciseId);
         renderActiveWorkout();
-        showToast('Vídeo salvo para ver offline!', '🎬');
+        const label = kind === 'gif' ? 'GIF salvo' : kind === 'image' ? 'Imagem salva' : 'Vídeo salvo';
+        showToast(`${label} para ver offline!`, kind === 'gif' ? '✨' : kind === 'image' ? '🖼️' : '🎬');
       } catch (e) {
         console.error(e);
-        showToast('Não foi possível salvar o vídeo.', '⚠️');
+        showToast('Não foi possível salvar o arquivo.', '⚠️');
       }
     }
 
-    async function saveVideoLink() {
-      if (!activeVideoExerciseId) return;
-      const input = document.getElementById('video-link-input');
+    async function saveMediaLink() {
+      if (!activeMediaExerciseId) return;
+      const input = document.getElementById('media-link-input');
       const url = input.value.trim();
       if (!url) {
         showToast('Cole um link válido primeiro.', '⚠️');
         return;
       }
-      await deleteLocalVideo(activeVideoExerciseId);
-      state.videoLinks[activeVideoExerciseId] = url;
+      await deleteLocalMedia(activeMediaExerciseId);
+      state.videoLinks[activeMediaExerciseId] = url;
       saveState();
-      await renderVideoPreview(activeVideoExerciseId);
+      await renderMediaPreview(activeMediaExerciseId);
       renderActiveWorkout();
-      showToast('Link de vídeo salvo!', '🎬');
+      showToast('Link salvo com sucesso!', '🔗');
     }
 
-    async function removeExerciseVideo() {
-      if (!activeVideoExerciseId) return;
-      await deleteLocalVideo(activeVideoExerciseId);
-      delete state.videoLinks[activeVideoExerciseId];
+    async function removeExerciseMedia() {
+      if (!activeMediaExerciseId) return;
+      await deleteLocalMedia(activeMediaExerciseId);
+      delete state.videoLinks[activeMediaExerciseId];
       saveState();
-      document.getElementById('video-link-input').value = '';
-      await renderVideoPreview(activeVideoExerciseId);
+      document.getElementById('media-link-input').value = '';
+      await renderMediaPreview(activeMediaExerciseId);
       renderActiveWorkout();
-      showToast('Vídeo removido.', '🗑️');
+      showToast('Demonstração removida.', '🗑️');
     }
 
     function searchOnYouTube() {
-      const ex = findExerciseById(activeVideoExerciseId);
+      const ex = findExerciseById(activeMediaExerciseId);
       const query = encodeURIComponent(`como fazer ${ex ? ex.name : 'exercício academia'}`);
       window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank', 'noopener,noreferrer');
     }
 
-    function closeVideoModal() {
-      const modal = document.getElementById('video-modal');
+    function searchGifOnGoogle() {
+      const ex = findExerciseById(activeMediaExerciseId);
+      const query = encodeURIComponent(`${ex ? ex.name : 'exercicio academia'} gif`);
+      window.open(`https://www.google.com/search?tbm=isch&q=${query}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function closeMediaModal() {
+      const modal = document.getElementById('media-modal');
       modal.classList.add('hidden');
-      document.getElementById('video-player-box').innerHTML = '';
+      document.getElementById('media-player-box').innerHTML = '';
       if (currentObjectUrl) {
         URL.revokeObjectURL(currentObjectUrl);
         currentObjectUrl = null;
       }
-      activeVideoExerciseId = null;
+      activeMediaExerciseId = null;
     }
 
-    document.getElementById('video-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'video-modal') closeVideoModal();
+    document.getElementById('media-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'media-modal') closeMediaModal();
     });
 
     // =========================================================================
@@ -885,7 +974,6 @@
         }
       } catch (e) {}
 
-      // Fallback nativo offline
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -984,7 +1072,7 @@
         const isChecked = !!state.checks[ex.id];
         const weightVal = escapeHtml(state.weights[ex.id] || '');
         const noteVal = escapeHtml(state.notes[ex.id] || '');
-        const videoSaved = hasAnyVideo(ex.id);
+        const mediaBadge = getExerciseMediaBadge(ex.id);
 
         return `
           <article class="rounded-2xl bg-white/95 backdrop-blur border transition-all p-4 shadow-sm ${
@@ -1011,15 +1099,15 @@
                     ${escapeHtml(ex.name)}
                   </h3>
                   <button
-                    onclick="openVideoModal('${ex.id}')"
+                    onclick="openMediaModal('${ex.id}')"
                     class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all active:scale-95 ${
-                      videoSaved
+                      mediaBadge.saved
                         ? 'bg-gradient-to-r from-fuchsia-600 to-rose-500 text-white shadow-sm'
                         : 'bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200'
                     }"
                   >
-                    <span>${videoSaved ? '▶' : '🎬'}</span>
-                    <span>${videoSaved ? 'Ver vídeo' : '+ Vídeo'}</span>
+                    <span>${mediaBadge.icon}</span>
+                    <span>${mediaBadge.label}</span>
                   </button>
                 </div>
 
@@ -1366,7 +1454,7 @@
     // =========================================================================
     async function init() {
       loadState();
-      await loadSavedVideoIds();
+      await loadSavedMediaIds();
 
       const todayLabel = new Date().toLocaleDateString('pt-BR', {
         weekday: 'long',
