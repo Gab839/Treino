@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#a21caf" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Meu Treino • Gabriela</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tone.js para alerta sonoro -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fdf4ff',
+              100: '#fae8ff',
+              200: '#f5d0fe',
+              300: '#f0abfc',
+              400: '#e879f9',
+              500: '#d946ef',
+              600: '#c026d3',
+              700: '#a21caf',
+              800: '#86198f',
+              900: '#701a75',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #fdf4ff 0%, #fff1f2 50%, #f5f3ff 100%);
+      min-height: 100vh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 6rem);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(192, 38, 211, 0.25);
+      border-radius: 9999px;
+    }
+    .check-btn {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .check-btn:active {
+      transform: scale(0.92);
+    }
+    @keyframes urgentPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .urgent-pulse {
+      animation: urgentPulse 0.8s ease-in-out infinite;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased sm:pb-12">
+
+  <!-- Container Principal -->
+  <div class="max-w-2xl mx-auto px-4 pt-5 sm:pt-8">
+
+    <!-- Cabeçalho -->
+    <header class="mb-5 flex items-center justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-100/90 text-purple-800 text-[11px] font-semibold tracking-wide mb-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-500 animate-pulse"></span>
+          Bluefit 24h • Gabriela
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-purple-800 via-fuchsia-600 to-rose-500 bg-clip-text text-transparent">
+          Meu Treino
+        </h1>
+      </div>
+      <div class="text-right">
+        <p id="today-label" class="text-xs font-medium text-purple-700/80 capitalize"></p>
+        <p id="header-streak" class="text-xs font-bold text-rose-600 mt-0.5 flex items-center justify-end gap-1">
+          <span>🔥</span> <span>0 dias seguidos</span>
+        </p>
+      </div>
+    </header>
+
+    <!-- Navegação por Abas (Desktop/Topo) -->
+    <nav class="hidden sm:grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-white/80 backdrop-blur border border-purple-200/70 shadow-sm mb-6">
+      <button onclick="switchTab('treinos')" id="tab-btn-treinos-desk" class="py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Treinos
+      </button>
+      <button onclick="switchTab('calendario')" id="tab-btn-calendario-desk" class="py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+        Calendário &amp; Hábitos
+      </button>
+    </nav>
+
+    <!-- Barra Flutuante do Cronômetro de Descanso -->
+    <div id="timer-bar" class="hidden fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md rounded-2xl bg-purple-950 text-white p-3.5 shadow-2xl border border-purple-700/60 transition-all">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-400 animate-ping"></span>
+          <div>
+            <p class="text-[11px] font-medium text-purple-200 leading-none">Descanso em andamento</p>
+            <p id="timer-display" class="text-2xl font-extrabold tabular-nums tracking-tight leading-tight">00:45</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="addTimerSeconds(15)" class="px-2.5 py-1.5 rounded-lg bg-purple-800 hover:bg-purple-700 text-xs font-semibold transition-colors">+15s</button>
+          <button onclick="toggleTimerPause()" id="timer-pause-btn" class="px-2.5 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-semibold transition-colors">Pausar</button>
+          <button onclick="stopTimer()" class="p-1.5 rounded-lg bg-purple-800/80 hover:bg-rose-600 text-purple-200 hover:text-white transition-colors" aria-label="Fechar cronômetro">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="w-full h-2 rounded-full bg-purple-900 overflow-hidden">
+        <div id="timer-progress" class="h-full rounded-full bg-gradient-to-r from-fuchsia-400 to-rose-400 transition-all duration-300" style="width: 100%;"></div>
+      </div>
+      <p id="timer-alert-msg" class="hidden text-[11px] font-bold text-rose-300 mt-1.5 text-center">⏰ Quase lá! Prepare-se para a próxima série!</p>
+    </div>
+
+    <!-- ======================= ABA 1: TREINOS ======================= -->
+    <main id="view-treinos" class="fade-in">
+
+      <!-- Seletor de Treinos (A - E) -->
+      <section class="mb-5">
+        <div class="grid grid-cols-5 gap-2" id="workout-selector"></div>
+      </section>
+
+      <!-- Card de Resumo do Treino Selecionado -->
+      <section class="mb-5 rounded-3xl bg-white/90 backdrop-blur border border-purple-200/70 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <span id="workout-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-purple-100 text-purple-700 mb-1.5">Treino A</span>
+            <h2 id="workout-title" class="text-lg sm:text-xl font-extrabold text-slate-800 leading-tight"></h2>
+            <p id="workout-subtitle" class="text-xs text-slate-500 mt-1"></p>
+          </div>
+          <button onclick="confirmClearChecks()" class="shrink-0 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition-colors">
+            Limpar checks
+          </button>
+        </div>
+
+        <!-- Barra de Progresso do Treino -->
+        <div class="mt-3">
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+            <span class="text-purple-800">Progresso do treino</span>
+            <span id="progress-text" class="text-fuchsia-600 tabular-nums">0 / 5 concluídos (0%)</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-purple-100 overflow-hidden">
+            <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-purple-600 via-fuchsia-500 to-rose-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lista de Exercícios -->
+      <section id="exercise-list" class="space-y-3 mb-6"></section>
+
+      <!-- Botão Concluir Treino de Hoje -->
+      <section class="mb-4">
+        <button onclick="completeTodayWorkout()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-purple-700 via-fuchsia-600 to-rose-500 hover:from-purple-800 hover:via-fuchsia-700 hover:to-rose-600 text-white font-bold text-sm sm:text-base shadow-lg shadow-fuchsia-300/50 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Concluir Treino de Hoje
+        </button>
+        <p class="text-center text-[11px] text-slate-500 mt-2">
+          Registra automaticamente este treino na data de hoje no seu calendário de hábitos.
+        </p>
+      </section>
+
+    </main>
+
+    <!-- ======================= ABA 2: CALENDÁRIO & HÁBITOS ======================= -->
+    <main id="view-calendario" class="hidden fade-in">
+
+      <!-- Resumo do Mês -->
+      <section class="grid grid-cols-3 gap-2.5 sm:gap-3 mb-5">
+        <div class="rounded-2xl bg-white/90 backdrop-blur border border-purple-200/70 p-3.5 text-center shadow-sm">
+          <p class="text-[11px] font-semibold text-purple-700/80 mb-1">Dias no Mês</p>
+          <p id="stat-month-days" class="text-2xl font-extrabold text-purple-800 tabular-nums">0</p>
+        </div>
+        <div class="rounded-2xl bg-white/90 backdrop-blur border border-rose-200/70 p-3.5 text-center shadow-sm">
+          <p class="text-[11px] font-semibold text-rose-600/80 mb-1">Sequência</p>
+          <p id="stat-streak" class="text-2xl font-extrabold text-rose-500 tabular-nums">0 <span class="text-xs font-semibold">d</span></p>
+        </div>
+        <div class="rounded-2xl bg-white/90 backdrop-blur border border-fuchsia-200/70 p-3.5 text-center shadow-sm flex flex-col items-center justify-center">
+          <p class="text-[11px] font-semibold text-fuchsia-700/80 mb-1">Meta Semanal</p>
+          <div class="flex items-center gap-1">
+            <span id="stat-week-progress" class="text-lg font-extrabold text-fuchsia-700 tabular-nums">0/4</span>
+            <button onclick="toggleWeeklyGoal()" title="Alternar meta entre 4 e 5 dias" class="ml-0.5 px-1.5 py-0.5 rounded-md bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-700 text-[10px] font-bold transition-colors">
+              ⇄
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Barra de Meta Semanal -->
+      <section class="mb-5 rounded-2xl bg-white/90 backdrop-blur border border-purple-200/70 px-4 py-3 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+          <span class="text-purple-800">Progresso desta semana</span>
+          <span id="goal-label" class="text-fuchsia-600">Meta: 4 dias</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-purple-100 overflow-hidden">
+          <div id="week-goal-bar" class="h-full rounded-full bg-gradient-to-r from-purple-600 via-fuchsia-500 to-rose-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </section>
+
+      <!-- Calendário Mensal Interativo -->
+      <section class="rounded-3xl bg-white/90 backdrop-blur border border-purple-200/70 p-4 sm:p-5 shadow-sm mb-5">
+        <div class="flex items-center justify-between mb-4">
+          <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 flex items-center justify-center transition-colors" aria-label="Mês anterior">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+          <h2 id="calendar-month-title" class="text-base sm:text-lg font-extrabold text-purple-900 capitalize"></h2>
+          <button onclick="changeMonth(1)" class="w-9 h-9 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 flex items-center justify-center transition-colors" aria-label="Próximo mês">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 text-center mb-2">
+          <div class="text-[11px] font-bold text-slate-400">Dom</div>
+          <div class="text-[11px] font-bold text-slate-400">Seg</div>
+          <div class="text-[11px] font-bold text-slate-400">Ter</div>
+          <div class="text-[11px] font-bold text-slate-400">Qua</div>
+          <div class="text-[11px] font-bold text-slate-400">Qui</div>
+          <div class="text-[11px] font-bold text-slate-400">Sex</div>
+          <div class="text-[11px] font-bold text-slate-400">Sáb</div>
+        </div>
+
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+        <div class="mt-4 pt-3 border-t border-purple-100 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-600 text-white">A Glúteos</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-fuchsia-500 text-white">B Metabólico</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-500 text-white">C Costas/Braços</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500 text-white">D Coxas</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pink-500 text-white">E Full Body</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Descanso</span>
+        </div>
+      </section>
+
+      <p class="text-center text-xs text-slate-500">
+        Toque em qualquer dia do calendário para registrar ou alterar o treino realizado.
+      </p>
+
+    </main>
+
+  </div>
+
+  <!-- Navegação Inferior Fixa (Mobile) -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-purple-200/80 px-4 py-2 flex items-center justify-around shadow-[0_-4px_20px_rgba(112,26,117,0.08)]" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
+    <button onclick="switchTab('treinos')" id="tab-btn-treinos-mob" class="flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl font-bold text-xs transition-all">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>Treinos</span>
+    </button>
+    <button onclick="switchTab('calendario')" id="tab-btn-calendario-mob" class="flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl font-bold text-xs transition-all">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+      </svg>
+      <span>Calendário</span>
+    </button>
+  </nav>
+
+  <!-- Modal de Seleção do Dia no Calendário -->
+  <div id="day-modal" class="hidden fixed inset-0 z-50 bg-purple-950/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl border border-purple-100 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-600">Registrar hábito</p>
+          <h3 id="modal-date-title" class="text-lg font-extrabold text-slate-800"></h3>
+        </div>
+        <button onclick="closeDayModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button onclick="setDayStatus('A')" class="p-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-left transition-colors">
+          <p class="text-xs font-extrabold">Treino A</p>
+          <p class="text-[11px] text-purple-100">Glúteos &amp; Post.</p>
+        </button>
+        <button onclick="setDayStatus('B')" class="p-3 rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-600 text-white text-left transition-colors">
+          <p class="text-xs font-extrabold">Treino B</p>
+          <p class="text-[11px] text-fuchsia-100">Metabólico &amp; Core</p>
+        </button>
+        <button onclick="setDayStatus('C')" class="p-3 rounded-2xl bg-violet-500 hover:bg-violet-600 text-white text-left transition-colors">
+          <p class="text-xs font-extrabold">Treino C</p>
+          <p class="text-[11px] text-violet-100">Costas &amp; Braços</p>
+        </button>
+        <button onclick="setDayStatus('D')" class="p-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-left transition-colors">
+          <p class="text-xs font-extrabold">Treino D</p>
+          <p class="text-[11px] text-rose-100">Glúteos &amp; Coxas</p>
+        </button>
+        <button onclick="setDayStatus('E')" class="p-3 rounded-2xl bg-pink-500 hover:bg-pink-600 text-white text-left transition-colors">
+          <p class="text-xs font-extrabold">Treino E</p>
+          <p class="text-[11px] text-pink-100">Full Body Extra</p>
+        </button>
+        <button onclick="setDayStatus('REST')" class="p-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-left transition-colors">
+          <p class="text-xs font-extrabold">Descanso</p>
+          <p class="text-[11px] text-slate-600">Dia livre</p>
+        </button>
+      </div>
+      <button onclick="setDayStatus(null)" class="w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors">
+        Limpar marcação deste dia
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal de Vídeo do Exercício -->
+  <div id="video-modal" class="hidden fixed inset-0 z-50 bg-purple-950/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl border border-purple-100 fade-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-600">Vídeo de Execução</p>
+          <h3 id="video-modal-title" class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug"></h3>
+        </div>
+        <button onclick="closeVideoModal()" class="w-8 h-8 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Área de Reprodução do Vídeo -->
+      <div id="video-preview-container" class="hidden mb-4">
+        <div id="video-player-box" class="rounded-2xl overflow-hidden bg-slate-950 border border-purple-200 shadow-inner"></div>
+        <div class="mt-2 flex items-center justify-between gap-2">
+          <span id="video-source-badge" class="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg"></span>
+          <button onclick="removeExerciseVideo()" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
+            Remover vídeo
+          </button>
+        </div>
+      </div>
+
+      <!-- Opções para Adicionar ou Trocar Vídeo -->
+      <div class="space-y-3">
+        <!-- Upload do Celular (Offline via IndexedDB) -->
+        <div class="p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200/80">
+          <p class="text-xs font-bold text-purple-900 mb-1">📱 Enviar vídeo do celular (funciona offline)</p>
+          <p class="text-[11px] text-purple-700/80 mb-2.5">Escolha um vídeo da sua galeria para consultar na academia mesmo sem internet.</p>
+          <label class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-700 to-fuchsia-600 hover:from-purple-800 hover:to-fuchsia-700 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm transition-all active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            Selecionar vídeo da galeria
+            <input id="video-file-input" type="file" accept="video/*" class="hidden" onchange="handleVideoFileUpload(event)" />
+          </label>
+        </div>
+
+        <!-- Colar Link (YouTube, Reels, TikTok, etc.) -->
+        <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200/80">
+          <p class="text-xs font-bold text-rose-900 mb-1">🔗 Ou colar link do vídeo</p>
+          <p class="text-[11px] text-rose-700/80 mb-2">YouTube, Shorts, Instagram Reels, TikTok ou link MP4.</p>
+          <div class="flex gap-2">
+            <input
+              id="video-link-input"
+              type="url"
+              placeholder="https://youtube.com/..."
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-rose-200 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/50"
+            />
+            <button onclick="saveVideoLink()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition-colors shrink-0">
+              Salvar
+            </button>
+          </div>
+        </div>
+
+        <!-- Atalho para pesquisar execução -->
+        <button onclick="searchOnYouTube()" class="w-full py-2.5 px-4 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-purple-800 text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
+          <span>🔍</span>
+          <span>Buscar execução deste exercício no YouTube</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-purple-900 text-white text-xs sm:text-sm font-semibold shadow-xl border border-purple-700/60 flex items-center gap-2 max-w-[90vw]">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DADOS DOS 5 TREINOS REVISADOS PARA EMAGRECIMENTO
+    // =========================================================================
+    const WORKOUTS = {
+      A: {
+        id: 'A',
+        short: 'Glúteos',
+        title: 'Glúteos, Posteriores e Queima',
+        subtitle: 'Foco em glúteos e posteriores com densidade metabólica para acelerar o emagrecimento.',
+        badgeColor: 'bg-purple-600 text-white',
+        softBadge: 'bg-purple-100 text-purple-700',
+        exercises: [
+          { id: 'a1', name: 'Elevação Pélvica na Máquina ou com Barra', sets: '4x10-12', rest: 60, note: 'Segure 2s no topo contraindo bem os glúteos.' },
+          { id: 'a2', name: 'Stiff com Barra ou Halteres', sets: '4x10-12', rest: 60, note: 'Joelhos levemente destravados, coluna neutra.' },
+          { id: 'a3', name: 'Cadeira Abdutora (tronco inclinado à frente)', sets: '3x15 + drop', rest: 45, note: 'Na última série, reduza a carga e faça mais 10 reps.' },
+          { id: 'a4', name: 'Mesa ou Cadeira Flexora', sets: '3x12-15', rest: 45, note: 'Movimento controlado na descida.' },
+          { id: 'a5', name: 'Cardio: Esteira Inclinada', sets: '25 min', rest: 0, note: '4,5-5,0 km/h | inclinação 6%-10% (sem segurar nas barras).' }
+        ]
+      },
+      B: {
+        id: 'B',
+        short: 'Metabólico',
+        title: 'Metabólico, Core & Cardio Intenso',
+        subtitle: 'Substitui o treino isolado de abdômen por alta queima calórica + fortalecimento da cintura.',
+        badgeColor: 'bg-fuchsia-500 text-white',
+        softBadge: 'bg-fuchsia-100 text-fuchsia-700',
+        exercises: [
+          { id: 'b1', name: 'Kettlebell Swing ou Agachamento Sumô com Halter', sets: '4x15', rest: 45, note: 'Movimento firme de quadril até 90° para elevar a frequência cardíaca.' },
+          { id: 'b2', name: 'Prancha Abdominal + Escalador Lento', sets: '3x35-45s', rest: 30, note: 'Umbigo firme para dentro, traga os joelhos alternados sem balançar o quadril.' },
+          { id: 'b3', name: 'Abdominal Infra (elevação de pernas)', sets: '3x15', rest: 30, note: 'Lombar bem apoiada no colchonete.' },
+          { id: 'b4', name: 'Abdominal Supra + Vácuo Abdominal', sets: '3x15 + 15s', rest: 30, note: 'Faça 15 reps e finalize soltando o ar e sugando o abdômen.' },
+          { id: 'b5', name: 'Cardio Intervalado: Esteira Inclinada ou Escada', sets: '25-30 min', rest: 0, note: 'Alterne 2 min em ritmo moderado + 1 min em ritmo mais firme.' }
+        ]
+      },
+      C: {
+        id: 'C',
+        short: 'Costas',
+        title: 'Costas, Postura, Braços & Cardio',
+        subtitle: 'Costas desenhadas e braços firmes (sem volume excessivo) com descanso curto.',
+        badgeColor: 'bg-violet-500 text-white',
+        softBadge: 'bg-violet-100 text-violet-700',
+        exercises: [
+          { id: 'c1', name: 'Puxada Alta na Polia (pegada aberta)', sets: '4x12-15', rest: 45, note: 'Puxe em direção à parte alta do peito.' },
+          { id: 'c2', name: 'Remada Baixa Sentada (pegada neutra)', sets: '4x12-15', rest: 45, note: 'Feche as escápulas ao final do movimento.' },
+          { id: 'c3', name: 'Crucifixo Inverso na Máquina', sets: '3x15', rest: 45, note: 'Foco em posterior de ombro e postura.' },
+          { id: 'c4', name: 'Bi-set: Tríceps Corda + Rosca Direta leve', sets: '3x15 cada', rest: 45, note: 'Faça um seguido do outro para tonificar e gastar mais energia.' },
+          { id: 'c5', name: 'Cardio: Esteira Inclinada ou Elíptico', sets: '25 min', rest: 0, note: 'Ritmo moderado constante.' }
+        ]
+      },
+      D: {
+        id: 'D',
+        short: 'Coxas',
+        title: 'Glúteos, Coxas & Cardio',
+        subtitle: 'Fortalecimento de inferiores com foco metabólico e amplitude controlada.',
+        badgeColor: 'bg-rose-500 text-white',
+        softBadge: 'bg-rose-100 text-rose-700',
+        exercises: [
+          { id: 'd1', name: 'Leg Press 45° (pés altos e afastados)', sets: '4x12', rest: 60, note: 'Desça até 90° e não trave os joelhos no topo.' },
+          { id: 'd2', name: 'Meio Agachamento com Halter ou Smith', sets: '3x12-15', rest: 45, note: 'Amplitude confortável (até 90°) com ritmo contínuo.' },
+          { id: 'd3', name: 'Glúteo Coice na Polia Baixa ou Ponte Unilateral', sets: '3x12-15 cada', rest: 45, note: 'Concentre a força no glúteo.' },
+          { id: 'd4', name: 'Cadeira Adutora', sets: '3x15', rest: 45, note: 'Movimento firme e controlado.' },
+          { id: 'd5', name: 'Cardio: Caminhada Inclinada ou Bike leve', sets: '20-25 min', rest: 0, note: 'Cadência contínua com marcha confortável.' }
+        ]
+      },
+      E: {
+        id: 'E',
+        short: 'Full Body',
+        title: 'Full Body Express & Queima Extra',
+        subtitle: 'Treino completo para o 5º dia da semana mantendo definição e alto gasto calórico.',
+        badgeColor: 'bg-pink-500 text-white',
+        softBadge: 'bg-pink-100 text-pink-700',
+        exercises: [
+          { id: 'e1', name: 'Supino Reto na Máquina (carga leve)', sets: '3x15', rest: 45, note: 'Repetições altas e controladas.' },
+          { id: 'e2', name: 'Elevação Lateral com Halteres leves', sets: '3x15', rest: 45, note: 'Sem balançar o tronco.' },
+          { id: 'e3', name: 'Ponte de Glúteos no Colchonete (pausa 2s)', sets: '4x15', rest: 45, note: 'Contraia forte no topo por 2 segundos.' },
+          { id: 'e4', name: 'Abdominal Oblíquo ou Prancha Lateral', sets: '3x12-15 cada', rest: 30, note: 'Foco na linha da cintura.' },
+          { id: 'e5', name: 'Cardio: Esteira Inclinada ou Escada', sets: '25-30 min', rest: 0, note: 'Mantenha ritmo constante para fechar a semana.' }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'gabriela_bluefit_app_v2';
+    const VIDEO_DB_NAME = 'gabriela_treino_videos_db';
+    const VIDEO_STORE_NAME = 'videos';
+
+    let state = {
+      activeTab: 'treinos',
+      selectedWorkout: 'A',
+      checks: {},
+      weights: {},
+      notes: {},
+      videoLinks: {}, // { a1: "https://..." }
+      calendar: {},
+      weeklyGoal: 4
+    };
+
+    let localVideoIds = new Set();
+    let videoDbPromise = null;
+    let activeVideoExerciseId = null;
+    let currentObjectUrl = null;
+
+    let viewDate = new Date();
+    let selectedModalDateKey = null;
+
+    let timerInterval = null;
+    let timerTotal = 45;
+    let timerRemaining = 45;
+    let timerPaused = false;
+    let lastBeepSecond = null;
+
+    // =========================================================================
+    // UTILITÁRIOS
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str == null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('gabriela_bluefit_app_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (!state.videoLinks) state.videoLinks = {};
+        }
+      } catch (e) {
+        console.warn('Erro ao carregar localStorage:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function findExerciseById(exId) {
+      for (const w of Object.values(WORKOUTS)) {
+        const found = w.exercises.find(ex => ex.id === exId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // INDEXEDDB PARA VÍDEOS OFFLINE DA GALERIA
+    // =========================================================================
+    function getVideoDb() {
+      if (videoDbPromise) return videoDbPromise;
+      videoDbPromise = new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB não suportado'));
+          return;
+        }
+        const request = indexedDB.open(VIDEO_DB_NAME, 1);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(VIDEO_STORE_NAME)) {
+            db.createObjectStore(VIDEO_STORE_NAME, { keyPath: 'exerciseId' });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      return videoDbPromise;
+    }
+
+    async function loadSavedVideoIds() {
+      try {
+        const db = await getVideoDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(VIDEO_STORE_NAME, 'readonly');
+          const store = tx.objectStore(VIDEO_STORE_NAME);
+          const req = store.getAllKeys();
+          req.onsuccess = () => {
+            localVideoIds = new Set(req.result || []);
+            resolve();
+          };
+          req.onerror = () => resolve();
+        });
+      } catch (e) {
+        console.warn('IndexedDB indisponível:', e);
+      }
+    }
+
+    async function saveLocalVideo(exerciseId, file) {
+      const db = await getVideoDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(VIDEO_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(VIDEO_STORE_NAME);
+        const req = store.put({
+          exerciseId,
+          blob: file,
+          name: file.name,
+          type: file.type || 'video/mp4',
+          updatedAt: Date.now()
+        });
+        req.onsuccess = () => {
+          localVideoIds.add(exerciseId);
+          resolve();
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getLocalVideo(exerciseId) {
+      try {
+        const db = await getVideoDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(VIDEO_STORE_NAME, 'readonly');
+          const store = tx.objectStore(VIDEO_STORE_NAME);
+          const req = store.get(exerciseId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function deleteLocalVideo(exerciseId) {
+      try {
+        const db = await getVideoDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(VIDEO_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(VIDEO_STORE_NAME);
+          const req = store.delete(exerciseId);
+          req.onsuccess = () => {
+            localVideoIds.delete(exerciseId);
+            resolve();
+          };
+          req.onerror = () => resolve();
+        });
+      } catch (e) {
+        localVideoIds.delete(exerciseId);
+      }
+    }
+
+    function hasAnyVideo(exId) {
+      return localVideoIds.has(exId) || !!state.videoLinks[exId];
+    }
+
+    // =========================================================================
+    // MODAL & PLAYER DE VÍDEO
+    // =========================================================================
+    function extractYouTubeId(url) {
+      try {
+        const u = new URL(url);
+        if (u.hostname.includes('youtu.be')) {
+          return u.pathname.slice(1).split('/')[0];
+        }
+        if (u.hostname.includes('youtube.com')) {
+          if (u.pathname.startsWith('/shorts/')) {
+            return u.pathname.split('/shorts/')[1].split('/')[0];
+          }
+          if (u.pathname.startsWith('/embed/')) {
+            return u.pathname.split('/embed/')[1].split('/')[0];
+          }
+          return u.searchParams.get('v');
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function openVideoModal(exId) {
+      activeVideoExerciseId = exId;
+      const ex = findExerciseById(exId);
+      document.getElementById('video-modal-title').textContent = ex ? ex.name : 'Exercício';
+      document.getElementById('video-link-input').value = state.videoLinks[exId] || '';
+      document.getElementById('video-file-input').value = '';
+
+      await renderVideoPreview(exId);
+      document.getElementById('video-modal').classList.remove('hidden');
+    }
+
+    async function renderVideoPreview(exId) {
+      const container = document.getElementById('video-preview-container');
+      const playerBox = document.getElementById('video-player-box');
+      const badge = document.getElementById('video-source-badge');
+
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+      playerBox.innerHTML = '';
+
+      // 1) Prioriza vídeo local salvo offline
+      if (localVideoIds.has(exId)) {
+        const record = await getLocalVideo(exId);
+        if (record && record.blob) {
+          currentObjectUrl = URL.createObjectURL(record.blob);
+          const videoEl = document.createElement('video');
+          videoEl.src = currentObjectUrl;
+          videoEl.controls = true;
+          videoEl.playsInline = true;
+          videoEl.className = 'w-full max-h-72 bg-black';
+          playerBox.appendChild(videoEl);
+          badge.textContent = '📱 Vídeo salvo no celular (Offline)';
+          container.classList.remove('hidden');
+          return;
+        }
+      }
+
+      // 2) Link salvo
+      const link = state.videoLinks[exId];
+      if (link) {
+        const ytId = extractYouTubeId(link);
+        if (ytId) {
+          playerBox.innerHTML = `
+            <div class="relative w-full pt-[56.25%]">
+              <iframe
+                class="absolute inset-0 w-full h-full"
+                src="https://www.youtube.com/embed/${escapeHtml(ytId)}?rel=0"
+                title="Vídeo do exercício"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+          `;
+          badge.textContent = '▶️ YouTube incorporado';
+        } else if (/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(link)) {
+          const videoEl = document.createElement('video');
+          videoEl.src = link;
+          videoEl.controls = true;
+          videoEl.playsInline = true;
+          videoEl.className = 'w-full max-h-72 bg-black';
+          playerBox.appendChild(videoEl);
+          badge.textContent = '🌐 Vídeo direto por link';
+        } else {
+          playerBox.innerHTML = `
+            <div class="p-5 text-center bg-purple-950 text-white">
+              <p class="text-xs text-purple-200 mb-3 break-all line-clamp-2">${escapeHtml(link)}</p>
+              <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-rose-500 text-white text-xs font-bold shadow">
+                Abrir vídeo no aplicativo externo ↗
+              </a>
+            </div>
+          `;
+          badge.textContent = '🔗 Link externo salvo';
+        }
+        container.classList.remove('hidden');
+        return;
+      }
+
+      container.classList.add('hidden');
+    }
+
+    async function handleVideoFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !activeVideoExerciseId) return;
+
+      try {
+        showToast('Salvando vídeo no aparelho...', '⏳');
+        await saveLocalVideo(activeVideoExerciseId, file);
+        delete state.videoLinks[activeVideoExerciseId];
+        saveState();
+        await renderVideoPreview(activeVideoExerciseId);
+        renderActiveWorkout();
+        showToast('Vídeo salvo para ver offline!', '🎬');
+      } catch (e) {
+        console.error(e);
+        showToast('Não foi possível salvar o vídeo.', '⚠️');
+      }
+    }
+
+    async function saveVideoLink() {
+      if (!activeVideoExerciseId) return;
+      const input = document.getElementById('video-link-input');
+      const url = input.value.trim();
+      if (!url) {
+        showToast('Cole um link válido primeiro.', '⚠️');
+        return;
+      }
+      await deleteLocalVideo(activeVideoExerciseId);
+      state.videoLinks[activeVideoExerciseId] = url;
+      saveState();
+      await renderVideoPreview(activeVideoExerciseId);
+      renderActiveWorkout();
+      showToast('Link de vídeo salvo!', '🎬');
+    }
+
+    async function removeExerciseVideo() {
+      if (!activeVideoExerciseId) return;
+      await deleteLocalVideo(activeVideoExerciseId);
+      delete state.videoLinks[activeVideoExerciseId];
+      saveState();
+      document.getElementById('video-link-input').value = '';
+      await renderVideoPreview(activeVideoExerciseId);
+      renderActiveWorkout();
+      showToast('Vídeo removido.', '🗑️');
+    }
+
+    function searchOnYouTube() {
+      const ex = findExerciseById(activeVideoExerciseId);
+      const query = encodeURIComponent(`como fazer ${ex ? ex.name : 'exercício academia'}`);
+      window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById('video-modal');
+      modal.classList.add('hidden');
+      document.getElementById('video-player-box').innerHTML = '';
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+      activeVideoExerciseId = null;
+    }
+
+    document.getElementById('video-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'video-modal') closeVideoModal();
+    });
+
+    // =========================================================================
+    // ÁUDIO DO CRONÔMETRO (Tone.js + Fallback Web Audio API offline)
+    // =========================================================================
+    async function playBeep(freq = 880, durationSec = 0.12) {
+      try {
+        if (typeof Tone !== 'undefined') {
+          if (Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+          const synth = new Tone.Synth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.01, decay: 0.08, sustain: 0.05, release: 0.1 }
+          }).toDestination();
+          synth.volume.value = -10;
+          synth.triggerAttackRelease(freq, durationSec);
+          return;
+        }
+      } catch (e) {}
+
+      // Fallback nativo offline
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + durationSec);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE ABAS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+
+      const viewTreinos = document.getElementById('view-treinos');
+      const viewCal = document.getElementById('view-calendario');
+
+      const btnTDesk = document.getElementById('tab-btn-treinos-desk');
+      const btnCDesk = document.getElementById('tab-btn-calendario-desk');
+      const btnTMob = document.getElementById('tab-btn-treinos-mob');
+      const btnCMob = document.getElementById('tab-btn-calendario-mob');
+
+      if (tab === 'treinos') {
+        viewTreinos.classList.remove('hidden');
+        viewCal.classList.add('hidden');
+
+        btnTDesk.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white shadow-md';
+        btnCDesk.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-purple-700 hover:bg-purple-50';
+
+        btnTMob.className = 'flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl font-bold text-xs transition-all text-fuchsia-600 bg-fuchsia-50';
+        btnCMob.className = 'flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl font-bold text-xs transition-all text-slate-400';
+      } else {
+        viewTreinos.classList.add('hidden');
+        viewCal.classList.remove('hidden');
+
+        btnCDesk.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white shadow-md';
+        btnTDesk.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-purple-700 hover:bg-purple-50';
+
+        btnCMob.className = 'flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl font-bold text-xs transition-all text-fuchsia-600 bg-fuchsia-50';
+        btnTMob.className = 'flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl font-bold text-xs transition-all text-slate-400';
+
+        renderCalendar();
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DA ABA TREINOS
+    // =========================================================================
+    function selectWorkout(id) {
+      state.selectedWorkout = id;
+      saveState();
+      renderWorkoutSelector();
+      renderActiveWorkout();
+    }
+
+    function renderWorkoutSelector() {
+      const container = document.getElementById('workout-selector');
+      container.innerHTML = Object.values(WORKOUTS).map(w => {
+        const isActive = w.id === state.selectedWorkout;
+        return `
+          <button
+            onclick="selectWorkout('${w.id}')"
+            class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border transition-all ${
+              isActive
+                ? 'bg-gradient-to-br from-purple-700 via-fuchsia-600 to-rose-500 text-white border-transparent shadow-md shadow-fuchsia-200 scale-[1.03]'
+                : 'bg-white/85 text-purple-900 border-purple-200/70 hover:bg-purple-50'
+            }"
+          >
+            <span class="text-sm font-extrabold leading-none">${w.id}</span>
+            <span class="text-[10px] font-semibold mt-1 truncate max-w-full ${isActive ? 'text-purple-100' : 'text-slate-500'}">${w.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActiveWorkout() {
+      const w = WORKOUTS[state.selectedWorkout];
+      document.getElementById('workout-badge').textContent = `Treino ${w.id}`;
+      document.getElementById('workout-badge').className = `inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider mb-1.5 ${w.softBadge}`;
+      document.getElementById('workout-title').textContent = w.title;
+      document.getElementById('workout-subtitle').textContent = w.subtitle;
+
+      updateProgressBar();
+
+      const list = document.getElementById('exercise-list');
+      list.innerHTML = w.exercises.map(ex => {
+        const isChecked = !!state.checks[ex.id];
+        const weightVal = escapeHtml(state.weights[ex.id] || '');
+        const noteVal = escapeHtml(state.notes[ex.id] || '');
+        const videoSaved = hasAnyVideo(ex.id);
+
+        return `
+          <article class="rounded-2xl bg-white/95 backdrop-blur border transition-all p-4 shadow-sm ${
+            isChecked ? 'border-fuchsia-300 bg-fuchsia-50/40' : 'border-purple-200/70'
+          }">
+            <div class="flex items-start gap-3">
+              <button
+                onclick="toggleExercise('${ex.id}')"
+                class="check-btn mt-0.5 w-7 h-7 shrink-0 rounded-xl border-2 flex items-center justify-center ${
+                  isChecked
+                    ? 'bg-gradient-to-br from-purple-600 to-rose-500 border-transparent text-white shadow-sm'
+                    : 'bg-white border-purple-300 text-transparent hover:border-fuchsia-400'
+                }"
+                aria-label="Marcar exercício como concluído"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              </button>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="text-sm sm:text-[15px] font-bold leading-snug ${isChecked ? 'line-through text-slate-400' : 'text-slate-800'}">
+                    ${escapeHtml(ex.name)}
+                  </h3>
+                  <button
+                    onclick="openVideoModal('${ex.id}')"
+                    class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all active:scale-95 ${
+                      videoSaved
+                        ? 'bg-gradient-to-r from-fuchsia-600 to-rose-500 text-white shadow-sm'
+                        : 'bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200'
+                    }"
+                  >
+                    <span>${videoSaved ? '▶' : '🎬'}</span>
+                    <span>${videoSaved ? 'Ver vídeo' : '+ Vídeo'}</span>
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span class="px-2 py-0.5 rounded-lg bg-purple-100 text-purple-800 text-[11px] font-bold">${escapeHtml(ex.sets)}</span>
+                  ${ex.rest > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-semibold">Descanso: ${ex.rest}s</span>` : `<span class="px-2 py-0.5 rounded-lg bg-fuchsia-100 text-fuchsia-700 text-[11px] font-semibold">Cardio</span>`}
+                </div>
+                <p class="text-[11.5px] text-slate-500 mt-1.5 leading-relaxed">${escapeHtml(ex.note)}</p>
+
+                <div class="mt-3 grid grid-cols-12 gap-2">
+                  <div class="col-span-4 sm:col-span-3 relative">
+                    <input
+                      type="number"
+                      inputmode="decimal"
+                      placeholder="Carga"
+                      value="${weightVal}"
+                      oninput="updateWeight('${ex.id}', this.value)"
+                      class="w-full px-2.5 py-2 pr-7 rounded-xl bg-purple-50/70 border border-purple-200/80 text-xs font-semibold text-purple-900 placeholder-purple-400 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/50"
+                    />
+                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-purple-400">kg</span>
+                  </div>
+                  <div class="col-span-8 sm:col-span-9">
+                    <input
+                      type="text"
+                      placeholder="Anotação (ex: aumentar carga)"
+                      value="${noteVal}"
+                      oninput="updateNote('${ex.id}', this.value)"
+                      class="w-full px-2.5 py-2 rounded-xl bg-purple-50/70 border border-purple-200/80 text-xs text-slate-700 placeholder-purple-400 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/50"
+                    />
+                  </div>
+                </div>
+
+                ${ex.rest > 0 ? `
+                <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide mr-1">Timer:</span>
+                  <button onclick="startTimer(30)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-purple-200 bg-white hover:bg-purple-50 text-purple-700 transition-colors">30s</button>
+                  <button onclick="startTimer(45)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-purple-200 bg-white hover:bg-purple-50 text-purple-700 transition-colors">45s</button>
+                  <button onclick="startTimer(60)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-purple-200 bg-white hover:bg-purple-50 text-purple-700 transition-colors">60s</button>
+                </div>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleExercise(id) {
+      state.checks[id] = !state.checks[id];
+      saveState();
+      renderActiveWorkout();
+    }
+
+    function updateWeight(id, val) {
+      state.weights[id] = val;
+      saveState();
+    }
+
+    function updateNote(id, val) {
+      state.notes[id] = val;
+      saveState();
+    }
+
+    function updateProgressBar() {
+      const w = WORKOUTS[state.selectedWorkout];
+      const total = w.exercises.length;
+      const done = w.exercises.filter(ex => !!state.checks[ex.id]).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('progress-text').textContent = `${done} / ${total} concluídos (${pct}%)`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function confirmClearChecks() {
+      const w = WORKOUTS[state.selectedWorkout];
+      w.exercises.forEach(ex => {
+        delete state.checks[ex.id];
+      });
+      saveState();
+      renderActiveWorkout();
+      showToast(`Checks do Treino ${w.id} reiniciados!`, '🧹');
+    }
+
+    function completeTodayWorkout() {
+      const todayKey = formatDateKey(new Date());
+      const wId = state.selectedWorkout;
+      state.calendar[todayKey] = wId;
+      saveState();
+      updateHeaderStreak();
+      showToast(`Treino ${wId} registrado na data de hoje!`, '🎉');
+      if (state.activeTab === 'calendario') {
+        renderCalendar();
+      }
+    }
+
+    // =========================================================================
+    // CRONÔMETRO DE DESCANSO
+    // =========================================================================
+    function startTimer(seconds) {
+      clearInterval(timerInterval);
+      timerTotal = seconds;
+      timerRemaining = seconds;
+      timerPaused = false;
+      lastBeepSecond = null;
+
+      const bar = document.getElementById('timer-bar');
+      bar.classList.remove('hidden', 'urgent-pulse', 'bg-rose-700');
+      bar.classList.add('bg-purple-950');
+      document.getElementById('timer-pause-btn').textContent = 'Pausar';
+      document.getElementById('timer-alert-msg').classList.add('hidden');
+
+      updateTimerUI();
+      playBeep(660, 0.08);
+
+      timerInterval = setInterval(() => {
+        if (timerPaused) return;
+        timerRemaining--;
+
+        if (timerRemaining <= 5 && timerRemaining > 0 && lastBeepSecond !== timerRemaining) {
+          lastBeepSecond = timerRemaining;
+          playBeep(880, 0.1);
+        }
+
+        if (timerRemaining <= 0) {
+          clearInterval(timerInterval);
+          timerRemaining = 0;
+          updateTimerUI();
+          playBeep(1046, 0.35);
+          showToast('Descanso finalizado! Bora pra próxima série!', '⏰');
+          setTimeout(stopTimer, 1800);
+          return;
+        }
+
+        updateTimerUI();
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const mins = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+      const secs = String(timerRemaining % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+
+      const pct = timerTotal > 0 ? Math.max(0, (timerRemaining / timerTotal) * 100) : 0;
+      document.getElementById('timer-progress').style.width = `${pct}%`;
+
+      const bar = document.getElementById('timer-bar');
+      const alertMsg = document.getElementById('timer-alert-msg');
+
+      if (timerRemaining <= 5 && timerRemaining > 0) {
+        bar.classList.add('urgent-pulse', 'bg-rose-700');
+        bar.classList.remove('bg-purple-950');
+        alertMsg.classList.remove('hidden');
+      } else {
+        bar.classList.remove('urgent-pulse', 'bg-rose-700');
+        bar.classList.add('bg-purple-950');
+        alertMsg.classList.add('hidden');
+      }
+    }
+
+    function toggleTimerPause() {
+      timerPaused = !timerPaused;
+      document.getElementById('timer-pause-btn').textContent = timerPaused ? 'Retomar' : 'Pausar';
+    }
+
+    function addTimerSeconds(sec) {
+      timerRemaining += sec;
+      timerTotal = Math.max(timerTotal, timerRemaining);
+      updateTimerUI();
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      document.getElementById('timer-bar').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // CALENDÁRIO & HÁBITOS
+    // =========================================================================
+    function getBadgeClass(status) {
+      switch (status) {
+        case 'A': return 'bg-purple-600 text-white';
+        case 'B': return 'bg-fuchsia-500 text-white';
+        case 'C': return 'bg-violet-500 text-white';
+        case 'D': return 'bg-rose-500 text-white';
+        case 'E': return 'bg-pink-500 text-white';
+        case 'REST': return 'bg-slate-200 text-slate-700';
+        default: return '';
+      }
+    }
+
+    function changeMonth(delta) {
+      viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta, 1);
+      renderCalendar();
+    }
+
+    function toggleWeeklyGoal() {
+      state.weeklyGoal = state.weeklyGoal === 4 ? 5 : 4;
+      saveState();
+      renderStats();
+      showToast(`Meta semanal alterada para ${state.weeklyGoal} dias!`, '🎯');
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const today = new Date();
+      let cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+      const todayVal = state.calendar[formatDateKey(cursor)];
+      if (!todayVal || todayVal === 'REST') {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      while (true) {
+        const val = state.calendar[formatDateKey(cursor)];
+        if (val && val !== 'REST') {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function updateHeaderStreak() {
+      const s = calculateStreak();
+      document.getElementById('header-streak').innerHTML = `<span>🔥</span> <span>${s} ${s === 1 ? 'dia seguido' : 'dias seguidos'}</span>`;
+    }
+
+    function renderStats() {
+      const y = viewDate.getFullYear();
+      const m = viewDate.getMonth();
+      const prefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
+
+      let monthDays = 0;
+      Object.entries(state.calendar).forEach(([key, val]) => {
+        if (key.startsWith(prefix) && val && val !== 'REST') {
+          monthDays++;
+        }
+      });
+
+      const streak = calculateStreak();
+
+      const now = new Date();
+      const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+      let weekTrained = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(startOfWeek.getFullYear(), startOfWeek.getMonth(), startOfWeek.getDate() + i);
+        const val = state.calendar[formatDateKey(d)];
+        if (val && val !== 'REST') weekTrained++;
+      }
+
+      document.getElementById('stat-month-days').textContent = monthDays;
+      document.getElementById('stat-streak').innerHTML = `${streak} <span class="text-xs font-semibold">d</span>`;
+      document.getElementById('stat-week-progress').textContent = `${weekTrained}/${state.weeklyGoal}`;
+      document.getElementById('goal-label').textContent = `Meta: ${state.weeklyGoal} dias`;
+
+      const pct = Math.min(100, Math.round((weekTrained / state.weeklyGoal) * 100));
+      document.getElementById('week-goal-bar').style.width = `${pct}%`;
+
+      updateHeaderStreak();
+    }
+
+    function renderCalendar() {
+      const y = viewDate.getFullYear();
+      const m = viewDate.getMonth();
+
+      const monthName = viewDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('calendar-month-title').textContent = monthName;
+
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const todayKey = formatDateKey(new Date());
+
+      const grid = document.getElementById('calendar-grid');
+      let html = '';
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="aspect-square"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const status = state.calendar[key] || null;
+        const isToday = key === todayKey;
+        const badgeCls = getBadgeClass(status);
+        const label = status === 'REST' ? 'D' : status;
+
+        html += `
+          <button
+            onclick="openDayModal('${key}')"
+            class="aspect-square rounded-2xl flex flex-col items-center justify-center p-1 border transition-all active:scale-95 ${
+              isToday
+                ? 'border-fuchsia-500 ring-2 ring-fuchsia-200 bg-purple-50/70'
+                : 'border-purple-100 bg-white hover:bg-purple-50/50'
+            }"
+          >
+            <span class="text-xs font-bold ${isToday ? 'text-fuchsia-700' : 'text-slate-700'} leading-none">${day}</span>
+            ${status ? `<span class="mt-1 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold leading-none ${badgeCls}">${label}</span>` : `<span class="mt-1 w-1.5 h-1.5 rounded-full bg-transparent"></span>`}
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+      renderStats();
+    }
+
+    function openDayModal(dateKey) {
+      selectedModalDateKey = dateKey;
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      document.getElementById('modal-date-title').textContent = dt.toLocaleDateString('pt-BR', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'long'
+      });
+      document.getElementById('day-modal').classList.remove('hidden');
+    }
+
+    function closeDayModal() {
+      document.getElementById('day-modal').classList.add('hidden');
+      selectedModalDateKey = null;
+    }
+
+    function setDayStatus(status) {
+      if (!selectedModalDateKey) return;
+      if (status) {
+        state.calendar[selectedModalDateKey] = status;
+      } else {
+        delete state.calendar[selectedModalDateKey];
+      }
+      saveState();
+      closeDayModal();
+      renderCalendar();
+      showToast(status ? `Dia marcado como ${status === 'REST' ? 'Descanso' : 'Treino ' + status}!` : 'Marcação removida.', '✅');
+    }
+
+    document.getElementById('day-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'day-modal') closeDayModal();
+    });
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    async function init() {
+      loadState();
+      await loadSavedVideoIds();
+
+      const todayLabel = new Date().toLocaleDateString('pt-BR', {
+        weekday: 'long',
+        day: '2-digit',
+        month: 'short'
+      });
+      document.getElementById('today-label').textContent = todayLabel;
+
+      renderWorkoutSelector();
+      renderActiveWorkout();
+      updateHeaderStreak();
+      switchTab(state.activeTab || 'treinos');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
